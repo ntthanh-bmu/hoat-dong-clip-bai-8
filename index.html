@@ -244,7 +244,7 @@
         </div>
         <p class="score-line" id="hd7-score" role="status"></p>
         <div class="hint-box" id="hd7HintBox" role="status"></div>
-        <div class="retry-reminder" id="hd7Reminder" role="status">Bạn chỉ còn 1 lần làm lại. Hãy đọc kỹ lý thuyết trước khi làm lần 2 — chỉ khi làm đúng bạn mới hoàn thành nhiệm vụ Post-test của mình, vì vậy hãy tập trung làm bài.</div>
+        <div class="retry-reminder" id="hd7Reminder" role="status">Bạn chỉ còn 1 lần làm lại. Hãy đọc kỹ lý thuyết trước khi làm lần 2 — chỉ khi làm đúng bạn mới hoàn thành bài tập về nhà của mình, vì vậy hãy tập trung làm bài.</div>
 
         <div class="model" id="hd7Model">
           <div class="model-text">
@@ -273,6 +273,7 @@
 
     <script>
       (function () {
+        var TEACHER = new URLSearchParams(location.search).get('gv') === '1';
         function fold(s) {
           return String(s).normalize("NFD").replace(/[̀-ͯ]/g, "")
             .replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
@@ -321,6 +322,22 @@
         var gradeBtn = document.getElementById("hd7-grade");
         var resetBtn = document.getElementById("hd7-reset");
 
+        if (TEACHER) {
+          var badge = document.createElement("div");
+          badge.textContent = "Chế độ giáo viên";
+          badge.style.cssText = "font-family: inherit; font-size: 0.85rem; padding: 0.4rem 0.8rem; margin: 0.5rem 0; display: inline-block; border: 1px solid currentColor; border-radius: 0.375rem;";
+          document.body.insertBefore(badge, document.body.firstChild);
+          var showModelBtn = document.createElement("button");
+          showModelBtn.type = "button";
+          showModelBtn.id = "hd7-show-model";
+          showModelBtn.textContent = "Hiện đáp án mẫu";
+          showModelBtn.addEventListener("click", function () {
+            model.classList.add("show");
+            doneBox.classList.add("show");
+          });
+          gradeBtn.insertAdjacentElement("afterend", showModelBtn);
+        }
+
         gradeBtn.addEventListener("click", function () {
           if (done) return;
           var r = evaluate(ta.value);
@@ -330,7 +347,8 @@
             scoreEl.classList.add("show");
             hintBox.classList.remove("show");
             reminder.classList.remove("show");
-            model.classList.add("show");
+            if (TEACHER) model.classList.add("show");
+            if (!TEACHER) doneBox.innerHTML = "<strong>Bạn đã hoàn thành bài tập về nhà này.</strong><br>Đáp án sẽ được giải đáp và thảo luận trên buổi học trực tiếp của bài trên lớp.";
             doneBox.classList.add("show");
             gradeBtn.disabled = true;
             resetBtn.disabled = true;
@@ -345,11 +363,12 @@
             reminder.classList.add("show");
           } else {
             done = true;
-            scoreEl.textContent = "Kết quả HĐ7: bài viết của bạn còn thiếu ý. Hãy đọc kỹ đáp án mẫu dưới đây và đối chiếu với bài viết của mình.";
+            scoreEl.textContent = TEACHER ? "Kết quả HĐ7: bài viết của bạn còn thiếu ý. Hãy đọc kỹ đáp án mẫu dưới đây và đối chiếu với bài viết của mình." : "Kết quả: bài viết của bạn còn thiếu ý. Đáp án sẽ được giải đáp và thảo luận trên buổi học trực tiếp của bài trên lớp.";
             scoreEl.classList.add("show");
             hintBox.classList.remove("show");
             reminder.classList.remove("show");
-            model.classList.add("show");
+            if (TEACHER) model.classList.add("show");
+            if (!TEACHER) { doneBox.innerHTML = "<strong>Bạn đã hoàn thành bài tập về nhà này.</strong><br>Đáp án sẽ được giải đáp và thảo luận trên buổi học trực tiếp của bài trên lớp."; doneBox.classList.add("show"); }
             gradeBtn.disabled = true;
             resetBtn.disabled = true;
           }
